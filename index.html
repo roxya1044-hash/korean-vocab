@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韩语单词 · 艾宾浩斯记忆</title>
+<style>
+  /* ===== 马卡龙配色变量 ===== */
+  :root {
+    --bg-cream-blue: #cfe2ec;       /* 奶蓝主底 */
+    --bg-cream-blue-2: #b8d4e0;     /* 奶蓝深 */
+    --bg-soft: #f5f9fb;             /* 面板奶白 */
+    --macaron-pink: #f9c5d1;        /* 樱花粉 */
+    --macaron-pink-deep: #e8a4b3;
+    --macaron-mint: #b8e2cf;        /* 薄荷绿 */
+    --macaron-mint-deep: #88c9aa;
+    --macaron-yellow: #fce8b2;      /* 奶油黄 */
+    --macaron-lavender: #d6c8e8;    /* 浅丁香紫 */
+    --macaron-coral: #fbc4a7;       /* 珊瑚橙 */
+    --text-main: #5a6b7a;
+    --text-soft: #93a3b3;
+    --text-deep: #3d4f5e;
+    --accent: #7eb5d6;              /* 主蓝 */
+    --accent-deep: #5a9bc1;
+    --shadow: 0 8px 28px rgba(126, 156, 180, 0.18);
+    --shadow-soft: 0 4px 14px rgba(126, 156, 180, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, var(--bg-cream-blue) 0%, var(--bg-cream-blue-2) 100%);
+    min-height: 100vh;
+    color: var(--text-main);
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header {
+    text-align: center;
+    color: var(--text-deep);
+    margin-bottom: 24px;
+  }
+  header h1 { font-size: 28px; margin-bottom: 8px; font-weight: 700; }
+  header p { opacity: 0.75; font-size: 14px; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px;
+    background: rgba(255,255,255,0.55);
+    color: var(--text-main);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .tab:hover { background: rgba(255,255,255,0.85); transform: translateY(-1px); }
+  .tab.active {
+    background: white;
+    color: var(--accent-deep);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .lp-btn {
+    padding: 18px;
+    border: 2px solid #e8eef2;
+    border-radius: 14px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .lp-btn:hover {
+    border-color: var(--accent);
+    background: var(--bg-soft);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+  }
+  .lp-btn.current { border-color: var(--accent); background: #eaf3f9; }
+  .lp-title { font-size: 16px; font-weight: 700; color: var(--text-deep); margin-bottom: 4px; }
+  .lp-desc { font-size: 13px; color: var(--text-soft); }
+
+  .badge {
+    display: inline-block;
+    background: var(--macaron-pink-deep);
+    color: white;
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  .panel {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    min-height: 400px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg-soft);
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .stat-num { font-size: 24px; font-weight: 700; color: var(--accent-deep); }
+  .stat-label { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+
+  /* 学习卡 */
+  .card {
+    background: linear-gradient(135deg, #fef6f9 0%, #f0f8fc 60%, #e8f4ed 100%);
+    border-radius: 20px;
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  .card-stage {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: var(--macaron-lavender);
+    color: var(--text-deep);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .card-fav {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  .card-speak {
+    position: absolute;
+    top: 12px;
+    right: 52px;
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .card-speak:hover { transform: scale(1.2); }
+  .card-speak.playing { animation: pulse 0.8s infinite; }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  .wi-speak {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    margin-right: 4px;
+  }
+  .voice-bar {
+    background: var(--bg-soft);
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .voice-bar select, .voice-bar input[type=range] { flex: 1; min-width: 100px; padding: 4px; }
+  .voice-bar label { color: var(--text-main); font-weight: 600; }
+
+  .word-kr { font-size: 56px; font-weight: 700; color: var(--text-deep); margin-bottom: 12px; letter-spacing: -0.5px; }
+  .word-romaji { font-size: 18px; color: var(--text-soft); margin-bottom: 24px; }
+  .word-meaning {
+    font-size: 22px;
+    color: var(--macaron-pink-deep);
+    margin-bottom: 12px;
+    min-height: 30px;
+    font-weight: 600;
+  }
+  .word-example {
+    font-size: 14px;
+    color: var(--text-main);
+    background: rgba(255,255,255,0.7);
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 12px;
+    display: none;
+  }
+  .word-example.show { display: block; }
+  .hide { visibility: hidden; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+    flex: 1;
+    min-width: 100px;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-show    { background: #d8e0e6; color: var(--text-deep); }
+  .btn-again   { background: var(--macaron-pink-deep); color: white; }
+  .btn-hard    { background: var(--macaron-coral); color: var(--text-deep); }
+  .btn-good    { background: var(--macaron-mint-deep); color: white; }
+  .btn-easy    { background: var(--accent); color: white; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: var(--accent-deep); }
+  .btn-ghost   { background: #eaf0f4; color: var(--text-main); }
+
+  /* 学习页大按钮（马卡龙版） */
+  .rate-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .rate-btn {
+    position: relative;
+    padding: 22px 16px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+    transition: all 0.18s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .rate-btn .rate-icon { font-size: 28px; line-height: 1; }
+  .rate-btn .rate-label { font-size: 17px; }
+  .rate-btn .rate-hint  { font-size: 11px; opacity: 0.55; font-weight: 500; }
+  .rate-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(126,156,180,0.18); }
+  .rate-btn:active { transform: translateY(-1px); }
+  .rate-no {
+    background: var(--macaron-pink);
+    color: #b8526b;
+    border-color: rgba(232, 164, 179, 0.4);
+  }
+  .rate-no:hover { background: var(--macaron-pink-deep); color: white; }
+  .rate-yes {
+    background: var(--macaron-mint);
+    color: #2d7556;
+    border-color: rgba(136, 201, 170, 0.4);
+  }
+  .rate-yes:hover { background: var(--macaron-mint-deep); color: white; }
+
+  /* 列表 */
+  .list-toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .search {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #dbe4ea;
+    border-radius: 10px;
+    min-width: 180px;
+    background: var(--bg-soft);
+    color: var(--text-deep);
+    font-size: 14px;
+  }
+  .search:focus { outline: none; border-color: var(--accent); background: white; }
+
+  .word-list {
+    list-style: none;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+  .word-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eef2f5;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .word-item:hover { background: var(--bg-soft); }
+  .wi-kr { font-weight: 700; font-size: 18px; color: var(--text-deep); }
+  .wi-cn { color: var(--text-main); }
+  .wi-stage {
+    font-size: 12px;
+    color: var(--text-main);
+    background: var(--macaron-lavender);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .wi-fav { font-size: 20px; cursor: pointer; background: none; border: none; }
+
+  .empty { text-align: center; color: var(--text-soft); padding: 60px 20px; }
+
+  /* 进度条 */
+  .progress-bar {
+    height: 8px;
+    background: #eaf0f4;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--macaron-mint-deep), var(--accent));
+    transition: width 0.3s;
+    border-radius: 4px;
+  }
+
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .word-kr { font-size: 40px; }
+    .word-item { grid-template-columns: 1fr 1fr; }
+    .wi-stage, .wi-fav { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🇰🇷 韩语单词 · 艾宾浩斯记忆</h1>
+    <p>基于遗忘曲线的间隔重复 · 支持生词本收藏</p>
+    <p id="curLevelTag" style="margin-top:8px;font-size:13px;opacity:0.95;"></p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="study">📚 学习 <span id="dueCount" class="badge">0</span></button>
+    <button class="tab" data-tab="all">📖 词库</button>
+    <button class="tab" data-tab="fav">⭐ 生词本 <span id="favCount" class="badge">0</span></button>
+    <button class="tab" data-tab="stat">📊 统计</button>
+  </div>
+
+  <!-- 词库选择遮罩（首次/未选时显示） -->
+  <div id="levelPicker" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:white;border-radius:16px;padding:32px;max-width:480px;width:100%;text-align:center;">
+      <h2 style="margin-bottom:8px;">📚 选择学习词库</h2>
+      <p style="color:#888;margin-bottom:24px;font-size:14px;">选定后将按对应词库进行间隔重复学习</p>
+      <div id="levelChoices" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- JS 渲染 -->
+      </div>
+      <p style="margin-top:18px;color:#aaa;font-size:12px;">之后可在 📊 统计页 → 切换词库</p>
+    </div>
+  </div>
+
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const SEED_WORDS = [
+  {kr:"안녕하세요",ro:"annyeonghaseyo",cn:"你好",ex:"안녕하세요, 만나서 반갑습니다. (你好，很高兴见到你。)"},
+  {kr:"감사합니다",ro:"gamsahamnida",cn:"谢谢",ex:"도와주셔서 감사합니다. (感谢您的帮助。)"},
+  {kr:"죄송합니다",ro:"joesonghamnida",cn:"对不起",ex:"늦어서 죄송합니다. (抱歉迟到了。)"},
+  {kr:"사랑해요",ro:"saranghaeyo",cn:"我爱你",ex:"엄마, 사랑해요. (妈妈，我爱你。)"},
+  {kr:"학교",ro:"hakgyo",cn:"学校",ex:"저는 학교에 갑니다. (我去学校。)"},
+  {kr:"학생",ro:"haksaeng",cn:"学生",ex:"저는 학생입니다. (我是学生。)"},
+  {kr:"선생님",ro:"seonsaengnim",cn:"老师",ex:"선생님, 안녕하세요. (老师好。)"},
+  {kr:"친구",ro:"chingu",cn:"朋友",ex:"제 친구입니다. (这是我朋友。)"},
+  {kr:"가족",ro:"gajok",cn:"家人",ex:"우리 가족은 네 명입니다. (我家有四口人。)"},
+  {kr:"집",ro:"jip",cn:"家、房子",ex:"집에 가요. (回家。)"},
+  {kr:"물",ro:"mul",cn:"水",ex:"물 좀 주세요. (请给我水。)"},
+  {kr:"밥",ro:"bap",cn:"饭",ex:"밥 먹었어요? (吃饭了吗？)"},
+  {kr:"커피",ro:"keopi",cn:"咖啡",ex:"커피 한 잔 주세요. (请给我一杯咖啡。)"},
+  {kr:"사과",ro:"sagwa",cn:"苹果",ex:"사과를 좋아해요. (我喜欢苹果。)"},
+  {kr:"책",ro:"chaek",cn:"书",ex:"책을 읽어요. (读书。)"},
+  {kr:"시간",ro:"sigan",cn:"时间",ex:"시간이 없어요. (没时间。)"},
+  {kr:"오늘",ro:"oneul",cn:"今天",ex:"오늘 날씨가 좋아요. (今天天气好。)"},
+  {kr:"내일",ro:"naeil",cn:"明天",ex:"내일 만나요. (明天见。)"},
+  {kr:"어제",ro:"eoje",cn:"昨天",ex:"어제 영화를 봤어요. (昨天看电影了。)"},
+  {kr:"지금",ro:"jigeum",cn:"现在",ex:"지금 어디예요? (现在在哪？)"},
+  {kr:"사람",ro:"saram",cn:"人",ex:"좋은 사람이에요. (是好人。)"},
+  {kr:"이름",ro:"ireum",cn:"名字",ex:"이름이 뭐예요? (你叫什么名字？)"},
+  {kr:"나라",ro:"nara",cn:"国家",ex:"어느 나라 사람이에요? (你是哪国人？)"},
+  {kr:"한국",ro:"hanguk",cn:"韩国",ex:"한국에 가고 싶어요. (想去韩国。)"},
+  {kr:"중국",ro:"jungguk",cn:"中国",ex:"저는 중국에서 왔어요. (我来自中国。)"},
+  {kr:"좋다",ro:"jota",cn:"好",ex:"기분이 좋아요. (心情好。)"},
+  {kr:"나쁘다",ro:"nappeuda",cn:"坏",ex:"날씨가 나빠요. (天气不好。)"},
+  {kr:"크다",ro:"keuda",cn:"大",ex:"집이 커요. (家很大。)"},
+  {kr:"작다",ro:"jakda",cn:"小",ex:"방이 작아요. (房间小。)"},
+  {kr:"많다",ro:"manta",cn:"多",ex:"사람이 많아요. (人很多。)"},
+  {kr:"적다",ro:"jeokda",cn:"少",ex:"돈이 적어요. (钱少。)"},
+  {kr:"가다",ro:"gada",cn:"去",ex:"학교에 가요. (去学校。)"},
+  {kr:"오다",ro:"oda",cn:"来",ex:"이리 오세요. (过来。)"},
+  {kr:"먹다",ro:"meokda",cn:"吃",ex:"점심을 먹어요. (吃午饭。)"},
+  {kr:"마시다",ro:"masida",cn:"喝",ex:"물을 마셔요. (喝水。)"},
+  {kr:"보다",ro:"boda",cn:"看",ex:"영화를 봐요. (看电影。)"},
+  {kr:"듣다",ro:"deutda",cn:"听",ex:"음악을 들어요. (听音乐。)"},
+  {kr:"말하다",ro:"malhada",cn:"说",ex:"천천히 말해 주세요. (请慢点说。)"},
+  {kr:"읽다",ro:"ikda",cn:"读",ex:"책을 읽어요. (读书。)"},
+  {kr:"쓰다",ro:"sseuda",cn:"写、用",ex:"편지를 써요. (写信。)"},
+  {kr:"사다",ro:"sada",cn:"买",ex:"옷을 사요. (买衣服。)"},
+  {kr:"팔다",ro:"palda",cn:"卖",ex:"과일을 팔아요. (卖水果。)"},
+  {kr:"일하다",ro:"ilhada",cn:"工作",ex:"회사에서 일해요. (在公司工作。)"},
+  {kr:"공부하다",ro:"gongbuhada",cn:"学习",ex:"한국어를 공부해요. (学韩语。)"},
+  {kr:"자다",ro:"jada",cn:"睡觉",ex:"잘 자요. (晚安。)"},
+  {kr:"일어나다",ro:"ireonada",cn:"起床",ex:"일찍 일어나요. (早起。)"},
+  {kr:"예쁘다",ro:"yeppeuda",cn:"漂亮",ex:"꽃이 예뻐요. (花很漂亮。)"},
+  {kr:"맛있다",ro:"masitda",cn:"好吃",ex:"음식이 맛있어요. (食物好吃。)"},
+  {kr:"재미있다",ro:"jaemiitda",cn:"有趣",ex:"드라마가 재미있어요. (电视剧有趣。)"},
+  {kr:"바쁘다",ro:"bappeuda",cn:"忙",ex:"오늘 바빠요. (今天忙。)"},
+  {kr:"피곤하다",ro:"pigonhada",cn:"累",ex:"많이 피곤해요. (很累。)"}
+];
+
+/* ============ TTS 发音引擎 ============ */
+const TTS = {
+  voices: [],
+  selectedVoiceURI: null,
+  rate: 0.9,
+  autoPlay: true,
+  engine: "auto",   // auto | local | google | youdao
+  ready: false,
+  _audio: null,     // 在线 TTS 用的 Audio 实例
+  _lastText: "",    // 最近一次播放文本（fallback 用）
+
+  init(){
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem("tts_cfg")||"{}"); } catch(e){}
+    this.selectedVoiceURI = cfg.voiceURI || null;
+    this.rate = cfg.rate ?? 0.9;
+    this.autoPlay = cfg.autoPlay ?? true;
+    this.engine = cfg.engine || "auto";
+
+    if(!('speechSynthesis' in window)){
+      console.warn("浏览器不支持 Web Speech API，将用 Google TTS");
+      this.engine = "google";
+      return;
+    }
+    const load = () => {
+      this.voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+      this.ready = true;
+      if(!this.selectedVoiceURI && this.voices.length){
+        let female = this.voices.find(v =>
+          /female|woman|yuna|heami|seoyeon|sun-hi|sunhi|jimin|kyuri|nara/i.test(v.name)
+        );
+        let gKo = this.voices.find(v => /google/i.test(v.name));
+        this.selectedVoiceURI = (female || gKo || this.voices[0]).voiceURI;
+        this.save();
+      }
+    };
+    load();
+    speechSynthesis.onvoiceschanged = load;
+  },
+
+  save(){
+    localStorage.setItem("tts_cfg", JSON.stringify({
+      voiceURI: this.selectedVoiceURI,
+      rate: this.rate,
+      autoPlay: this.autoPlay,
+      engine: this.engine
+    }));
+  },
+
+  // 决定本次用哪个引擎
+  _resolveEngine(){
+    if(this.engine === "google") return "google";
+    if(this.engine === "youdao") return "youdao";
+    if(this.engine === "local")  return "local";
+    // auto：本地有韩语声用本地，否则有道（国内友好）
+    return this.voices.length > 0 ? "local" : "youdao";
+  },
+
+  speak(text, onstart, onend){
+    if(!text) return;
+    this.stop();
+    this._lastText = text;
+    let eng = this._resolveEngine();
+    if(eng === "google")      this._speakGoogle(text, onstart, onend);
+    else if(eng === "youdao") this._speakYoudao(text, onstart, onend);
+    else                      this._speakLocal(text, onstart, onend);
+  },
+
+  _speakLocal(text, onstart, onend){
+    if(!('speechSynthesis' in window)){ if(onend) onend(); return; }
+    let u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR";
+    u.rate = this.rate;
+    u.pitch = 1.05;
+    let v = this.voices.find(x => x.voiceURI === this.selectedVoiceURI);
+    if(v) u.voice = v;
+    if(onstart) u.onstart = onstart;
+    if(onend){ u.onend = onend; u.onerror = onend; }
+    speechSynthesis.speak(u);
+  },
+
+  _speakGoogle(text, onstart, onend){
+    // Google Translate 公开 TTS 接口：默认女声，韩语 ko
+    let url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(text)}`;
+    this._playAudio(url, onstart, onend, "youdao");  // 失败回落有道
+  },
+
+  _speakYoudao(text, onstart, onend){
+    // 有道词典 TTS：le=ko 韩语，默认女声，国内可直连
+    let url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=ko`;
+    this._playAudio(url, onstart, onend, "google");  // 失败回落 Google
+  },
+
+  _playAudio(url, onstart, onend, fallback){
+    this._audio = new Audio(url);
+    this._audio.playbackRate = this.rate;
+    if(onstart) this._audio.onplay = onstart;
+    this._audio.onended = onend || null;
+    this._audio.onerror = () => {
+      // 在线接口失败兜底：先尝试 fallback 引擎，再回本地
+      if(fallback === "youdao"){
+        let url2 = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(this._lastText||'')}&le=ko`;
+        let a = new Audio(url2);
+        a.playbackRate = this.rate;
+        a.onended = onend || null;
+        a.onerror = () => { if(this.voices.length) this._speakLocal(this._lastText, null, onend); else if(onend) onend(); };
+        a.play().catch(()=>{ if(onend) onend(); });
+        this._audio = a;
+      } else if(fallback === "google"){
+        let url2 = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(this._lastText||'')}`;
+        let a = new Audio(url2);
+        a.playbackRate = this.rate;
+        a.onended = onend || null;
+        a.onerror = () => { if(this.voices.length) this._speakLocal(this._lastText, null, onend); else if(onend) onend(); };
+        a.play().catch(()=>{ if(onend) onend(); });
+        this._audio = a;
+      } else {
+        if(onend) onend();
+      }
+    };
+    this._audio.play().catch(err => {
+      if(onend) onend();
+      console.warn("Audio play 失败:", err);
+    });
+  },
+
+  stop(){
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    if(this._audio){ this._audio.pause(); this._audio = null; }
+  }
+};
+TTS.init();
+
+/* ============ 艾宾浩斯间隔（小时） ============
+   stage 0~7：5min, 30min, 12h, 1d, 2d, 4d, 7d, 15d
+*/
+const INTERVALS_HOURS = [5/60, 0.5, 12, 24, 48, 96, 168, 360];
+const STAGE_NAMES = ["新词","5分","30分","12时","1天","2天","4天","7天","已掌握"];
+
+/* ============ 存储 ============ */
+const KEY = "korean_ebbinghaus_v1";
+
+function loadState(){
+  let raw = localStorage.getItem(KEY);
+  if(raw){
+    try { return JSON.parse(raw); } catch(e){}
+  }
+  return initState(SEED_WORDS);
+}
+function initState(words){
+  let arr = words.map((w,i) => ({
+    id: i+1,
+    kr: w.kr, ro: w.ro||"", cn: w.cn, ex: w.ex||"", level: String(w.level||"1"),
+    stage: 0,
+    nextDue: Date.now(),
+    lastReview: 0,
+    fav: false,
+    reviewCount: 0,
+    correctCount: 0
+  }));
+  let s = { words: arr, dailyNew: 10, todayLearned: 0, todayDate: dateStr(), source: "内置示例词库" };
+  saveState(s);
+  return s;
+}
+function saveState(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+function dateStr(d=new Date()){ return d.toISOString().slice(0,10); }
+
+/* 合并新词库到现有学习进度（保留 stage/fav/reviewCount） */
+function mergeWords(newWords){
+  let oldMap = {};
+  STATE.words.forEach(w => { oldMap[w.kr] = w; });
+  let merged = newWords.map((w,i) => {
+    let old = oldMap[w.kr];
+    if(old){
+      // 保留学习进度
+      return Object.assign({}, old, {
+        id: i+1,
+        ro: w.ro||old.ro,
+        cn: w.cn||old.cn,
+        ex: w.ex||old.ex,
+        level: w.level||old.level||""
+      });
+    }
+    return {
+      id: i+1,
+      kr: w.kr, ro: w.ro||"", cn: w.cn, ex: w.ex||"", level: w.level||"",
+      stage: 0, nextDue: Date.now(), lastReview: 0,
+      fav: false, reviewCount: 0, correctCount: 0
+    };
+  });
+  STATE.words = merged;
+  saveState(STATE);
+}
+
+let STATE = loadState();
+// 跨天重置
+if(STATE.todayDate !== dateStr()){
+  STATE.todayDate = dateStr();
+  STATE.todayLearned = 0;
+  saveState(STATE);
+}
+
+/* 启动时尝试加载 words.json（同目录下） */
+async function tryLoadExternalWords(autoMerge){
+  try {
+    let res = await fetch("words.json", {cache: "no-cache"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    let data = await res.json();
+    let words = data.words || data;
+    if(!Array.isArray(words) || words.length === 0) throw new Error("格式错误或为空");
+    if(autoMerge){
+      mergeWords(words);
+      STATE.source = data.source || ("words.json (" + words.length + " 词)");
+      saveState(STATE);
+      console.log("[词库] 已加载外部 words.json：" + words.length + " 词");
+      return { ok: true, count: words.length, source: data.source };
+    } else {
+      return { ok: true, count: words.length, source: data.source, words };
+    }
+  } catch(e) {
+    console.log("[词库] 未找到 words.json，使用内置词库：" + e.message);
+    return { ok: false, error: e.message };
+  }
+}
+
+/* 启动流程移至文件末尾，待所有 let/function 声明完成后执行 */
+let _justLoadedExternal = false;
+let _isFileProtocol = location.protocol === "file:";
+
+/* ============ 调度 ============ */
+/* 全局筛选：'1' | '2' （按 level 字段过滤）；null 表示尚未选择，弹出选择器 */
+let LEVEL_FILTER = localStorage.getItem("level_filter") || null;
+function setLevelFilter(v){
+  LEVEL_FILTER = v;
+  localStorage.setItem("level_filter", v);
+  hideLevelPicker();
+  render();
+}
+
+/* 统计每个词库的词数 */
+function countByLevel(lv){
+  return STATE.words.filter(w => String(w.level||"").toLowerCase().includes(lv)).length;
+}
+
+function showLevelPicker(){
+  let box = document.getElementById("levelPicker");
+  let choices = document.getElementById("levelChoices");
+  let c1 = countByLevel("1");
+  let c2 = countByLevel("2");
+  let cTotal = STATE.words.length;
+  let cUnknown = cTotal - c1 - c2;
+
+  let mkBtn = (lv, title, count, desc) => {
+    let cur = LEVEL_FILTER === lv ? "current" : "";
+    if(count === 0){
+      return `<button class="lp-btn" disabled style="opacity:0.4;cursor:not-allowed;">
+        <div class="lp-title">${title} <span style="float:right;color:#aaa;">0 词</span></div>
+        <div class="lp-desc">${desc}（暂无词条）</div>
+      </button>`;
+    }
+    return `<button class="lp-btn ${cur}" onclick="setLevelFilter('${lv}')">
+      <div class="lp-title">${title} <span style="float:right;color:#667eea;">${count} 词</span></div>
+      <div class="lp-desc">${desc}</div>
+    </button>`;
+  };
+
+  let warning = "";
+  if(_isFileProtocol){
+    warning = `<div style="background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:16px;text-align:left;">
+      ⚠️ <b>检测到 file:// 直接打开</b>，外部 words.json 无法加载（仅 50 词内置库）。<br>
+      建议运行 <code>python -m http.server 8000</code> 后访问 <code>http://localhost:8000</code> 加载完整 TOPIK 词库。
+    </div>`;
+  } else if(cTotal < 100){
+    warning = `<div style="background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:16px;text-align:left;">
+      ⚠️ 当前词库仅 ${cTotal} 词。请先运行 <code>python build_words.py</code> 生成 words.json，再点统计页 🔄 重载。
+    </div>`;
+  }
+
+  choices.innerHTML = warning +
+    mkBtn("1", "📘 TOPIK 1 (初级)", c1, "适合零基础~初学者，约 1670 个核心词汇") +
+    mkBtn("2", "📕 TOPIK 2 (中高级)", c2, "适合 TOPIK 1 已掌握的学习者，进阶词汇") +
+    (cUnknown > 0 ? mkBtn("unknown", "📔 未分级词汇", cUnknown, "词库中未标注 level 字段的词条") : "");
+
+  box.style.display = "flex";
+}
+function hideLevelPicker(){ document.getElementById("levelPicker").style.display = "none"; }
+
+function levelMatch(w){
+  if(!LEVEL_FILTER) return true;  // 未选时不过滤（基本走不到）
+  if(LEVEL_FILTER === "unknown"){
+    let lv = String(w.level||"").toLowerCase();
+    return !lv.includes("1") && !lv.includes("2");
+  }
+  let lv = String(w.level||"").toLowerCase();
+  return lv.includes(LEVEL_FILTER);
+}
+
+function getDueWords(){
+  let now = Date.now();
+  return STATE.words.filter(w => levelMatch(w) && w.stage < INTERVALS_HOURS.length && w.nextDue <= now);
+}
+function getNextWord(){
+  let due = getDueWords();
+  if(due.length === 0) return null;
+  // 优先复习已学过的（stage>0）
+  due.sort((a,b) => {
+    if((a.stage>0) !== (b.stage>0)) return a.stage>0 ? -1 : 1;
+    return a.nextDue - b.nextDue;
+  });
+  return due[0];
+}
+function rateWord(word, rating){
+  // rating: 'again' 0, 'hard' 1, 'good' 2, 'easy' 3
+  word.reviewCount++;
+  word.lastReview = Date.now();
+  if(rating === 'again'){
+    word.stage = Math.max(0, word.stage - 1);
+  } else if(rating === 'hard'){
+    // 不变
+  } else if(rating === 'good'){
+    word.stage = Math.min(INTERVALS_HOURS.length, word.stage + 1);
+    word.correctCount++;
+  } else if(rating === 'easy'){
+    word.stage = Math.min(INTERVALS_HOURS.length, word.stage + 2);
+    word.correctCount++;
+  }
+  if(word.stage >= INTERVALS_HOURS.length){
+    // 已掌握，nextDue 设置为 30 天后兜底
+    word.nextDue = Date.now() + 30*24*3600*1000;
+  } else {
+    word.nextDue = Date.now() + INTERVALS_HOURS[word.stage]*3600*1000;
+  }
+  if(rating !== 'again' && word.reviewCount === 1) STATE.todayLearned++;
+  saveState(STATE);
+}
+
+/* ============ 渲染 ============ */
+const panel = document.getElementById("panel");
+let currentTab = "study";
+let revealed = false;
+
+function updateBadges(){
+  document.getElementById("dueCount").textContent = getDueWords().length;
+  document.getElementById("favCount").textContent = STATE.words.filter(w=>w.fav && levelMatch(w)).length;
+  let tag = document.getElementById("curLevelTag");
+  if(tag){
+    let labels = {"1":"📘 TOPIK 1 (初级)", "2":"📕 TOPIK 2 (中高级)", "unknown":"📔 未分级词汇"};
+    if(LEVEL_FILTER){
+      let total = STATE.words.filter(levelMatch).length;
+      tag.innerHTML = `当前: <b>${labels[LEVEL_FILTER]||LEVEL_FILTER}</b> · ${total} 词`;
+    } else {
+      tag.textContent = "";
+    }
+  }
+}
+
+function render(){
+  updateBadges();
+  if(!LEVEL_FILTER){
+    panel.innerHTML = '<div class="empty"><p>请先选择词库 →</p><button class="btn btn-primary" style="margin-top:16px;max-width:200px;" onclick="showLevelPicker()">选择词库</button></div>';
+    return;
+  }
+  if(currentTab === "study") renderStudy();
+  else if(currentTab === "all") renderList(STATE.words.filter(levelMatch), "词库");
+  else if(currentTab === "fav") renderList(STATE.words.filter(w=>w.fav && levelMatch(w)), "生词本");
+  else if(currentTab === "stat") renderStat();
+}
+
+function renderStudy(){
+  let w = getNextWord();
+  if(!w){
+    panel.innerHTML = `
+      <div class="empty">
+        <h2 style="color:#2ecc71;">🎉 太棒了！</h2>
+        <p style="margin-top:12px;">当前没有待复习的单词。</p>
+        <p style="margin-top:8px;color:#888;">下一批单词将按艾宾浩斯曲线在指定时间到期。</p>
+        <button class="btn btn-primary" style="margin-top:24px;max-width:200px;" onclick="resetUnlock()">解锁更多新词</button>
+      </div>
+    `;
+    return;
+  }
+  let due = getDueWords().length;
+  let total = STATE.words.length;
+  let mastered = STATE.words.filter(x=>x.stage>=INTERVALS_HOURS.length).length;
+  let progress = (mastered/total*100).toFixed(0);
+
+  revealed = false;  // 初始只显示韩词
+  panel.innerHTML = `
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div class="card" id="studyCard" onclick="reveal()" style="cursor:pointer;">
+      <span class="card-stage">${STAGE_NAMES[w.stage]}</span>
+      <button class="card-fav" onclick="event.stopPropagation();toggleFav(${w.id})">${w.fav?'⭐':'☆'}</button>
+      <button class="card-speak" id="cardSpeak" onclick="event.stopPropagation();speakWord('${w.kr.replace(/'/g,"\\'")}', this)" title="播放发音 (P)">🔊</button>
+      <div class="word-kr">${w.kr}</div>
+      <div id="meaningArea" style="display:none;">
+        <div class="word-romaji">${w.ro}</div>
+        <div class="word-meaning">${w.cn}</div>
+        ${w.ex ? `<div class="word-example show">${w.ex}</div>` : ''}
+      </div>
+      <p id="hintTap" style="margin-top:24px;color:#95a5a6;font-size:14px;">👆 点击卡片显示释义</p>
+    </div>
+    <div class="rate-actions" id="actionArea" style="display:none;">
+      <button class="rate-btn rate-no" onclick="rate('again')">
+        <span class="rate-icon">😣</span>
+        <span class="rate-label">不认识</span>
+        <span class="rate-hint">按 1 键</span>
+      </button>
+      <button class="rate-btn rate-yes" onclick="rate('good')">
+        <span class="rate-icon">😊</span>
+        <span class="rate-label">认识</span>
+        <span class="rate-hint">按 2 键</span>
+      </button>
+    </div>
+    <p style="text-align:center;margin-top:16px;color:#888;font-size:13px;">
+      待复习 ${due} · 已掌握 ${mastered}/${total} · 今日已学 ${STATE.todayLearned}
+    </p>
+  `;
+  // 自动播放新单词读音
+  if(TTS.autoPlay){
+    setTimeout(() => speakWord(w.kr, document.getElementById("cardSpeak")), 300);
+  }
+}
+
+function reveal(){
+  if(revealed) return;
+  revealed = true;
+  let m = document.getElementById("meaningArea");
+  let h = document.getElementById("hintTap");
+  let a = document.getElementById("actionArea");
+  let c = document.getElementById("studyCard");
+  if(m) m.style.display = "block";
+  if(h) h.style.display = "none";
+  if(a) a.style.display = "grid";
+  if(c) c.style.cursor = "default";
+}
+
+/* 播放单词读音，按钮加 playing 动画 */
+function speakWord(text, btn){
+  if(btn) btn.classList.add("playing");
+  TTS.speak(text,
+    null,
+    () => { if(btn) btn.classList.remove("playing"); }
+  );
+}
+
+function rate(r){
+  let w = getNextWord();
+  if(!w) return;
+  rateWord(w, r);
+  render();
+}
+
+function toggleFav(id){
+  let w = STATE.words.find(x=>x.id===id);
+  if(!w) return;
+  w.fav = !w.fav;
+  saveState(STATE);
+  render();
+}
+
+function renderList(words, title){
+  let q = (window._q||"").trim().toLowerCase();
+  let filtered = q ? words.filter(w =>
+    w.kr.toLowerCase().includes(q) ||
+    w.cn.toLowerCase().includes(q) ||
+    w.ro.toLowerCase().includes(q)
+  ) : words;
+
+  panel.innerHTML = `
+    <h2 style="margin-bottom:16px;">${title} (${filtered.length})</h2>
+    <div class="list-toolbar">
+      <input class="search" id="searchInp" placeholder="🔍 搜索单词/释义/罗马音" value="${q}">
+      <button class="btn btn-ghost" style="flex:0 0 auto;" onclick="exportData()">导出 JSON</button>
+      <button class="btn btn-ghost" style="flex:0 0 auto;" onclick="document.getElementById('importFile').click()">导入</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+    <ul class="word-list">
+      ${filtered.length===0 ? '<li class="empty">暂无数据</li>' :
+        filtered.map(w => `
+          <li class="word-item">
+            <span class="wi-kr">
+              <button class="wi-speak" onclick="speakWord('${w.kr.replace(/'/g,"\\'")}', this)" title="播放">🔊</button>
+              ${w.kr} <span style="font-size:12px;color:#999;font-weight:400;">${w.ro}</span>
+            </span>
+            <span class="wi-cn">${w.cn}</span>
+            <span class="wi-stage">${STAGE_NAMES[w.stage]}</span>
+            <button class="wi-fav" onclick="toggleFav(${w.id})">${w.fav?'⭐':'☆'}</button>
+          </li>
+        `).join('')
+      }
+    </ul>
+  `;
+  let inp = document.getElementById("searchInp");
+  if(inp){
+    inp.addEventListener("input", e => {
+      window._q = e.target.value;
+      let pos = e.target.selectionStart;
+      renderList(words, title);
+      let n = document.getElementById("searchInp");
+      if(n){ n.focus(); n.setSelectionRange(pos,pos); }
+    });
+  }
+}
+
+function renderStat(){
+  let total = STATE.words.length;
+  let mastered = STATE.words.filter(w=>w.stage>=INTERVALS_HOURS.length).length;
+  let learning = STATE.words.filter(w=>w.stage>0 && w.stage<INTERVALS_HOURS.length).length;
+  let untouched = STATE.words.filter(w=>w.stage===0 && w.reviewCount===0).length;
+  let totalReview = STATE.words.reduce((s,w)=>s+w.reviewCount,0);
+  let totalCorrect = STATE.words.reduce((s,w)=>s+w.correctCount,0);
+  let acc = totalReview ? (totalCorrect/totalReview*100).toFixed(1) : 0;
+
+  // 各 stage 分布
+  let dist = STAGE_NAMES.map((name,i) => ({
+    name,
+    count: STATE.words.filter(w=>w.stage===i).length
+  }));
+
+  panel.innerHTML = `
+    <h2 style="margin-bottom:20px;">📊 学习统计</h2>
+
+    <h3 style="margin-bottom:10px;">🔊 发音设置</h3>
+    <div class="voice-bar">
+      <label>引擎</label>
+      <select id="engineSel">
+        <option value="auto"   ${TTS.engine==='auto'?'selected':''}>自动 (本地优先 → 有道)</option>
+        <option value="local"  ${TTS.engine==='local'?'selected':''}>本地系统</option>
+        <option value="youdao" ${TTS.engine==='youdao'?'selected':''}>有道在线女声 (国内推荐)</option>
+        <option value="google" ${TTS.engine==='google'?'selected':''}>Google 在线女声 (需梯子)</option>
+      </select>
+    </div>
+    <div class="voice-bar">
+      <label>本地声音</label>
+      <select id="voiceSel" ${(TTS.engine==='google'||TTS.engine==='youdao')?'disabled':''}>
+        ${TTS.voices.length === 0
+          ? '<option>未检测到韩语语音包</option>'
+          : TTS.voices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI===TTS.selectedVoiceURI?'selected':''}>${v.name} (${v.lang})</option>`).join('')}
+      </select>
+    </div>
+    <div class="voice-bar">
+      <label>语速 ${TTS.rate.toFixed(2)}</label>
+      <input type="range" id="rateSel" min="0.5" max="1.5" step="0.05" value="${TTS.rate}">
+      <label style="margin-left:12px;">
+        <input type="checkbox" id="autoSel" ${TTS.autoPlay?'checked':''}> 自动播放
+      </label>
+      <button class="btn btn-ghost" style="flex:0 0 auto;padding:6px 12px;" onclick="speakWord('안녕하세요', this)">试听</button>
+    </div>
+    ${TTS.voices.length === 0 && TTS.engine !== 'google' && TTS.engine !== 'youdao' ? `
+      <p style="color:#e74c3c;font-size:13px;margin-bottom:16px;">
+        ⚠️ 未检测到韩语本地语音。建议引擎切到 <b>有道在线女声</b>（国内可直连），或装本地韩语语音包。
+      </p>` : ''}
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">总单词</div></div>
+      <div class="stat-card"><div class="stat-num">${mastered}</div><div class="stat-label">已掌握</div></div>
+      <div class="stat-card"><div class="stat-num">${learning}</div><div class="stat-label">学习中</div></div>
+      <div class="stat-card"><div class="stat-num">${untouched}</div><div class="stat-label">未学习</div></div>
+      <div class="stat-card"><div class="stat-num">${totalReview}</div><div class="stat-label">总复习次</div></div>
+      <div class="stat-card"><div class="stat-num">${acc}%</div><div class="stat-label">正确率</div></div>
+      <div class="stat-card"><div class="stat-num">${STATE.todayLearned}</div><div class="stat-label">今日新学</div></div>
+      <div class="stat-card"><div class="stat-num">${getDueWords().length}</div><div class="stat-label">待复习</div></div>
+    </div>
+
+    <h3 style="margin:24px 0 12px;">阶段分布</h3>
+    ${dist.map(d => `
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span>${d.name}</span><span>${d.count}</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${total?d.count/total*100:0}%"></div></div>
+      </div>
+    `).join('')}
+
+    <div style="margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:13px;color:#888;flex:1;min-width:200px;">📚 词库来源: <b>${STATE.source||'未知'}</b></span>
+      <button class="btn btn-primary" onclick="showLevelPicker()">📑 切换词库</button>
+      <button class="btn btn-ghost" onclick="reloadWords()">🔄 重载 words.json</button>
+      <button class="btn btn-ghost" onclick="resetProgress()">重置进度</button>
+      <button class="btn btn-ghost" onclick="exportData()">导出数据</button>
+    </div>
+  `;
+
+  // 绑定发音设置事件
+  let eSel = document.getElementById("engineSel");
+  if(eSel) eSel.addEventListener("change", e => {
+    TTS.engine = e.target.value;
+    TTS.save();
+    render();  // 重渲染让本地声音下拉框 enabled/disabled
+  });
+  let vSel = document.getElementById("voiceSel");
+  if(vSel) vSel.addEventListener("change", e => { TTS.selectedVoiceURI = e.target.value; TTS.save(); });
+  let rSel = document.getElementById("rateSel");
+  if(rSel) rSel.addEventListener("input", e => {
+    TTS.rate = parseFloat(e.target.value);
+    TTS.save();
+    e.target.previousElementSibling.textContent = `语速 ${TTS.rate.toFixed(2)}`;
+  });
+  let aSel = document.getElementById("autoSel");
+  if(aSel) aSel.addEventListener("change", e => { TTS.autoPlay = e.target.checked; TTS.save(); });
+}
+
+/* ============ 工具函数 ============ */
+function resetUnlock(){
+  // 把所有未到期的下一个时间设为现在，强制释放一批
+  let cnt = 0;
+  STATE.words.forEach(w => {
+    if(w.stage===0 && w.reviewCount===0 && cnt<10){
+      w.nextDue = Date.now();
+      cnt++;
+    }
+  });
+  saveState(STATE);
+  render();
+}
+
+async function reloadWords(){
+  let r = await tryLoadExternalWords(true);
+  if(r.ok){
+    alert(`✅ 词库已重载\n来源: ${r.source||'words.json'}\n词数: ${r.count}\n（已合并到现有学习进度，不会丢失）`);
+    render();
+  } else {
+    alert(`❌ 重载失败: ${r.error}\n\n请确认 words.json 与 index.html 在同目录，且通过 http://（如 file:// 直开会被浏览器拦截）访问网页。`);
+  }
+}
+
+function resetProgress(){
+  if(!confirm("确认重置所有学习进度？生词本收藏会保留。")) return;
+  STATE.words.forEach(w => {
+    let fav = w.fav;
+    w.stage = 0;
+    w.nextDue = Date.now();
+    w.lastReview = 0;
+    w.reviewCount = 0;
+    w.correctCount = 0;
+    w.fav = fav;
+  });
+  STATE.todayLearned = 0;
+  saveState(STATE);
+  currentTab = "study";
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab==="study"));
+  render();
+}
+
+function exportData(){
+  let blob = new Blob([JSON.stringify(STATE, null, 2)], {type:"application/json"});
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement("a");
+  a.href = url;
+  a.download = `korean-vocab-${dateStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(ev){
+  let f = ev.target.files[0];
+  if(!f) return;
+  let reader = new FileReader();
+  reader.onload = e => {
+    try {
+      let data = JSON.parse(e.target.result);
+      if(!data.words || !Array.isArray(data.words)) throw new Error("格式错误");
+      STATE = data;
+      saveState(STATE);
+      alert(`导入成功，${data.words.length} 词。`);
+      render();
+    } catch(err){ alert("导入失败：" + err.message); }
+  };
+  reader.readAsText(f);
+}
+
+/* ============ 事件 ============ */
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    currentTab = t.dataset.tab;
+    window._q = "";
+    render();
+  });
+});
+
+document.addEventListener("keydown", e => {
+  if(currentTab !== "study") return;
+  if(e.key === "p" || e.key === "P"){
+    let w = getNextWord();
+    if(w) speakWord(w.kr, document.getElementById("cardSpeak"));
+    return;
+  }
+  if(!revealed){
+    if(e.code === "Space" || e.key === "Enter"){ e.preventDefault(); reveal(); }
+    return;
+  }
+  if(e.key === "1") rate('again');
+  else if(e.key === "2") rate('good');
+});
+
+/* ============ 启动流程（必须在所有声明之后） ============ */
+(async () => {
+  if(!_isFileProtocol && (STATE.source === "内置示例词库" || STATE.words.length < 100)){
+    let r = await tryLoadExternalWords(true);
+    if(r.ok){ _justLoadedExternal = true; }
+  }
+  // 校验当前 LEVEL_FILTER 是否还有词
+  if(LEVEL_FILTER){
+    let cnt = STATE.words.filter(levelMatch).length;
+    if(cnt === 0){
+      console.warn("[启动] 当前词库 level=" + LEVEL_FILTER + " 词数为 0，自动重置");
+      LEVEL_FILTER = null;
+      localStorage.removeItem("level_filter");
+    }
+  }
+  console.log("[启动] LEVEL_FILTER =", LEVEL_FILTER, "总词数 =", STATE.words.length);
+  if(!LEVEL_FILTER){
+    showLevelPicker();
+  }
+  render();
+})();
+</script>
+</body>
+</html>
